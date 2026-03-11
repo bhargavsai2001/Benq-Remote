@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BenQ GV1 Remote</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --panel: #111118;
+    --panel2: #16161f;
+    --border: #2a2a3a;
+    --accent: #00e5ff;
+    --accent2: #ff6b35;
+    --accent3: #a855f7;
+    --text: #e0e0f0;
+    --dim: #555570;
+    --glow: 0 0 18px rgba(0,229,255,0.4);
+    --glow2: 0 0 18px rgba(255,107,53,0.4);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px 8px 40px;
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(0,229,255,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 100%, rgba(168,85,247,0.06) 0%, transparent 60%);
+  }
+
+  header {
+    width: 100%;
+    max-width: 380px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 18px;
+    gap: 4px;
+  }
+
+  .logo {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: 1.5rem;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-shadow: var(--glow);
+  }
+
+  .subtitle {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    color: var(--dim);
+    text-transform: uppercase;
+  }
+
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 0.65rem;
+    color: var(--dim);
+    letter-spacing: 0.1em;
+  }
+
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #333;
+    transition: background 0.3s, box-shadow 0.3s;
+  }
+  .status-dot.ir { background: var(--accent2); box-shadow: var(--glow2); }
+  .status-dot.ready { background: #22c55e; box-shadow: 0 0 10px rgba(34,197,94,0.5); }
+
+  #feedback {
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    min-height: 16px;
+    text-align: center;
+    margin-top: 2px;
+    transition: opacity 0.3s;
+    text-shadow: var(--glow);
+  }
+
+  .remote {
+    width: 100%;
+    max-width: 360px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    padding: 20px 16px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 0 60px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.04);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .remote::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.5;
+  }
+
+  .section-label {
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+    color: var(--dim);
+    text-transform: uppercase;
+    text-align: center;
+    margin-bottom: -6px;
+  }
+
+  /* ---- BUTTONS ---- */
+  .btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.12s ease;
+    position: relative;
+    overflow: hidden;
+    -webkit-user-select: none;
+  }
+
+  .btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity 0.12s;
+    border-radius: inherit;
+  }
+
+  .btn:active::after { opacity: 0.12; }
+  .btn:active { transform: scale(0.93); border-color: var(--accent); box-shadow: var(--glow); }
+
+  .btn .icon { font-size: 1.1rem; line-height: 1; }
+  .btn.accent { border-color: rgba(0,229,255,0.3); }
+  .btn.accent:active { border-color: var(--accent); }
+  .btn.power-btn {
+    border-color: rgba(255,107,53,0.4);
+    background: rgba(255,107,53,0.07);
+  }
+  .btn.power-btn:active { border-color: var(--accent2); box-shadow: var(--glow2); }
+  .btn.power-btn::after { background: var(--accent2); }
+
+  .btn.source-btn {
+    border-color: rgba(168,85,247,0.3);
+    background: rgba(168,85,247,0.05);
+  }
+  .btn.source-btn:active { border-color: var(--accent3); box-shadow: 0 0 18px rgba(168,85,247,0.4); }
+  .btn.source-btn::after { background: var(--accent3); }
+
+  /* ---- ROW LAYOUTS ---- */
+  .row {
+    display: grid;
+    gap: 8px;
+  }
+
+  .row-3 { grid-template-columns: repeat(3, 1fr); }
+  .row-2 { grid-template-columns: repeat(2, 1fr); }
+  .row-4 { grid-template-columns: repeat(4, 1fr); }
+
+  .row .btn { height: 52px; }
+  .row-4 .btn { height: 48px; font-size: 0.55rem; }
+
+  /* ---- D-PAD ---- */
+  .dpad-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 4px 0;
+  }
+
+  .dpad {
+    display: grid;
+    grid-template-columns: 64px 72px 64px;
+    grid-template-rows: 64px 72px 64px;
+    gap: 4px;
+  }
+
+  .dpad .btn { height: 100%; border-radius: 12px; }
+
+  .dpad .ok-btn {
+    border-radius: 50%;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 600;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    border-color: rgba(0,229,255,0.4);
+    background: rgba(0,229,255,0.07);
+    color: var(--accent);
+    text-shadow: var(--glow);
+  }
+
+  .dpad .ok-btn:active { box-shadow: var(--glow); border-color: var(--accent); }
+
+  .dpad-corner { visibility: hidden; }
+
+  /* ---- VOLUME / CH ROW ---- */
+  .vol-row {
+    display: grid;
+    grid-template-columns: 1fr 48px 1fr;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .vol-side {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .vol-side .btn { height: 52px; }
+
+  .vol-mid .btn {
+    height: 52px;
+    border-radius: 50%;
+    font-size: 0.5rem;
+    border-color: rgba(0,229,255,0.2);
+  }
+
+  /* ---- DIVIDER ---- */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 2px 0;
+  }
+
+  /* ---- IR WARNING ---- */
+  .ir-note {
+    text-align: center;
+    font-size: 0.6rem;
+    color: var(--dim);
+    letter-spacing: 0.08em;
+    line-height: 1.6;
+    padding: 10px 8px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: rgba(255,107,53,0.04);
+  }
+
+  .ir-note span { color: var(--accent2); }
+
+  /* ---- RIPPLE ---- */
+  @keyframes ripple {
+    from { transform: scale(0); opacity: 0.4; }
+    to { transform: scale(4); opacity: 0; }
+  }
+
+  .ripple-el {
+    position: absolute;
+    border-radius: 50%;
+    width: 40px; height: 40px;
+    background: var(--accent);
+    pointer-events: none;
+    animation: ripple 0.45s ease-out forwards;
+  }
+
+  /* ---- FLASH ---- */
+  @keyframes flash {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .flashing { animation: flash 0.15s ease 2; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">BENQ GV1</div>
+  <div class="subtitle">Projector Remote Control</div>
+  <div class="status-bar">
+    <div class="status-dot" id="irDot"></div>
+    <span id="irStatus">Checking IR blaster...</span>
+  </div>
+  <div id="feedback">—</div>
+</header>
+
+<div class="remote">
+
+  <!-- POWER + SOURCE -->
+  <div class="section-label">Power &amp; Input</div>
+  <div class="row row-3">
+    <button class="btn power-btn" onclick="sendIR('POWER')" data-label="POWER">
+      <span class="icon">⏻</span>POWER
+    </button>
+    <button class="btn source-btn" onclick="sendIR('SOURCE')" data-label="SOURCE">
+      <span class="icon">⎘</span>SOURCE
+    </button>
+    <button class="btn" onclick="sendIR('BLANK')" data-label="BLANK">
+      <span class="icon">◻</span>BLANK
+    </button>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- MENU CONTROLS -->
+  <div class="section-label">Navigation</div>
+  <div class="dpad-container">
+    <div class="dpad">
+      <div class="dpad-corner"></div>
+      <button class="btn accent" onclick="sendIR('UP')" data-label="UP"><span class="icon">▲</span></button>
+      <div class="dpad-corner"></div>
+
+      <button class="btn accent" onclick="sendIR('LEFT')" data-label="LEFT"><span class="icon">◀</span></button>
+      <button class="btn ok-btn" onclick="sendIR('OK')" data-label="OK">OK</button>
+      <button class="btn accent" onclick="sendIR('RIGHT')" data-label="RIGHT"><span class="icon">▶</span></button>
+
+      <div class="dpad-corner"></div>
+      <button class="btn accent" onclick="sendIR('DOWN')" data-label="DOWN"><span class="icon">▼</span></button>
+      <div class="dpad-corner"></div>
+    </div>
+  </div>
+
+  <!-- MENU / BACK / HOME -->
+  <div class="row row-3">
+    <button class="btn" onclick="sendIR('MENU')" data-label="MENU"><span class="icon">☰</span>MENU</button>
+    <button class="btn" onclick="sendIR('BACK')" data-label="BACK"><span class="icon">↩</span>BACK</button>
+    <button class="btn" onclick="sendIR('HOME')" data-label="HOME"><span class="icon">⌂</span>HOME</button>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- VOLUME + MUTE -->
+  <div class="section-label">Volume</div>
+  <div class="row row-3">
+    <button class="btn accent" onclick="sendIR('VOL_DOWN')" data-label="VOL−">
+      <span class="icon">🔉</span>VOL −
+    </button>
+    <button class="btn" onclick="sendIR('MUTE')" data-label="MUTE">
+      <span class="icon">🔇</span>MUTE
+    </button>
+    <button class="btn accent" onclick="sendIR('VOL_UP')" data-label="VOL+">
+      <span class="icon">🔊</span>VOL +
+    </button>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- PICTURE / FOCUS / AUTO -->
+  <div class="section-label">Image</div>
+  <div class="row row-3">
+    <button class="btn" onclick="sendIR('ASPECT')" data-label="ASPECT"><span class="icon">⛶</span>ASPECT</button>
+    <button class="btn" onclick="sendIR('AUTO_SYNC')" data-label="AUTO"><span class="icon">⟳</span>AUTO</button>
+    <button class="btn" onclick="sendIR('FREEZE')" data-label="FREEZE"><span class="icon">❄</span>FREEZE</button>
+  </div>
+
+  <!-- BRIGHTNESS + CONTRAST -->
+  <div class="row row-4">
+    <button class="btn" onclick="sendIR('BRIGHT_UP')" data-label="BRT+"><span class="icon">☀</span>BRT+</button>
+    <button class="btn" onclick="sendIR('BRIGHT_DN')" data-label="BRT−"><span class="icon">☼</span>BRT−</button>
+    <button class="btn" onclick="sendIR('COLOR_MODE')" data-label="COLOR"><span class="icon">🎨</span>CLR</button>
+    <button class="btn" onclick="sendIR('KEYSTONE')" data-label="KYSTONE"><span class="icon">⌧</span>KRST</button>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- MEDIA CONTROLS -->
+  <div class="section-label">Media</div>
+  <div class="row row-4">
+    <button class="btn" onclick="sendIR('PREV')" data-label="PREV"><span class="icon">⏮</span></button>
+    <button class="btn" onclick="sendIR('PLAY_PAUSE')" data-label="PLAY"><span class="icon">⏯</span></button>
+    <button class="btn" onclick="sendIR('STOP')" data-label="STOP"><span class="icon">⏹</span></button>
+    <button class="btn" onclick="sendIR('NEXT')" data-label="NEXT"><span class="icon">⏭</span></button>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ECO / INFO -->
+  <div class="row row-2">
+    <button class="btn" onclick="sendIR('ECO')" data-label="ECO MODE">
+      <span class="icon">🌿</span>ECO MODE
+    </button>
+    <button class="btn" onclick="sendIR('INFO')" data-label="INFO">
+      <span class="icon">ℹ</span>INFO
+    </button>
+  </div>
+
+  <!-- IR note -->
+  <div class="ir-note">
+    ⚡ Uses your phone's <span>IR blaster</span> via Web IR API.<br>
+    Works best on <span>Poco / Xiaomi</span> phones with Mi Remote support.<br>
+    If IR is blocked, open <span>Mi Remote app</span> → BenQ → GV1.
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// BenQ GV1 NEC IR Codes (38kHz carrier)
+// Format: frequency (Hz), pattern array [mark, space, mark, space...]
+// NEC protocol: 9000µs leader, 4500µs space, then 32 bits
+// ============================================================
+
+const NEC_FREQ = 38000;
+
+// NEC pulse builder
+function buildNEC(address, command) {
+  const addressBar = (~address) & 0xFF;
+  const commandBar = (~command) & 0xFF;
+  const bits = (address) | (addressBar << 8) | (command << 16) | (commandBar << 24);
+
+  const pattern = [9000, 4500]; // Leader
+
+  for (let i = 0; i < 32; i++) {
+    pattern.push(560); // mark
+    pattern.push(bits & (1 << i) ? 1690 : 560); // space
+  }
+  pattern.push(560); // final mark
+  return pattern;
+}
+
+// BenQ GV1 IR address = 0x6B (from BenQ NEC codes)
+// Commands sourced from BenQ projector IR database
+const IR_CODES = {
+  POWER:      buildNEC(0x6B, 0x08),
+  SOURCE:     buildNEC(0x6B, 0x30),
+  BLANK:      buildNEC(0x6B, 0x2A),
+  MENU:       buildNEC(0x6B, 0x3F),
+  BACK:       buildNEC(0x6B, 0x28),
+  HOME:       buildNEC(0x6B, 0xFD),
+  UP:         buildNEC(0x6B, 0x0B),
+  DOWN:       buildNEC(0x6B, 0x0C),
+  LEFT:       buildNEC(0x6B, 0x0D),
+  RIGHT:      buildNEC(0x6B, 0x0E),
+  OK:         buildNEC(0x6B, 0x0A),
+  VOL_UP:     buildNEC(0x6B, 0x10),
+  VOL_DOWN:   buildNEC(0x6B, 0x11),
+  MUTE:       buildNEC(0x6B, 0x14),
+  ASPECT:     buildNEC(0x6B, 0x64),
+  AUTO_SYNC:  buildNEC(0x6B, 0x2E),
+  FREEZE:     buildNEC(0x6B, 0x3D),
+  BRIGHT_UP:  buildNEC(0x6B, 0x44),
+  BRIGHT_DN:  buildNEC(0x6B, 0x45),
+  COLOR_MODE: buildNEC(0x6B, 0x56),
+  KEYSTONE:   buildNEC(0x6B, 0x37),
+  PREV:       buildNEC(0x6B, 0x86),
+  PLAY_PAUSE: buildNEC(0x6B, 0x84),
+  STOP:       buildNEC(0x6B, 0x83),
+  NEXT:       buildNEC(0x6B, 0x87),
+  ECO:        buildNEC(0x6B, 0x23),
+  INFO:       buildNEC(0x6B, 0x1A),
+};
+
+// ---- IR Manager ----
+let irManager = null;
+let irAvailable = false;
+
+async function initIR() {
+  const dot = document.getElementById('irDot');
+  const status = document.getElementById('irStatus');
+
+  if ('IrManager' in window || navigator.irManager) {
+    irManager = navigator.irManager || new window.IrManager();
+    irAvailable = true;
+    dot.className = 'status-dot ready';
+    status.textContent = 'IR Blaster ready';
+    setFeedback('Remote ready — tap any button', 3000);
+    return;
+  }
+
+  // Android WebView IR bridge check
+  if (window.Android && window.Android.sendIR) {
+    irAvailable = true;
+    dot.className = 'status-dot ready';
+    status.textContent = 'IR via Android bridge';
+    return;
+  }
+
+  // Web API check
+  try {
+    if ('ConsumerIrManager' in window) {
+      irAvailable = true;
+      dot.className = 'status-dot ready';
+      status.textContent = 'IR Blaster ready';
+      return;
+    }
+  } catch(e) {}
+
+  // Simulation mode
+  dot.className = 'status-dot ir';
+  status.textContent = 'Simulation mode (no IR API in browser)';
+  setFeedback('⚠ Open in Mi Remote WebView for real IR', 5000);
+}
+
+function sendIR(key) {
+  const code = IR_CODES[key];
+  if (!code) return;
+
+  const btn = event.currentTarget;
+  const label = btn.dataset.label || key;
+
+  // Visual feedback
+  addRipple(btn);
+  btn.classList.add('flashing');
+  setTimeout(() => btn.classList.remove('flashing'), 350);
+  setFeedback(`↗ Sending: ${label}`, 1500);
+
+  // Dot flash
+  const dot = document.getElementById('irDot');
+  dot.style.background = '#ff6b35';
+  dot.style.boxShadow = '0 0 14px rgba(255,107,53,0.8)';
+  setTimeout(() => {
+    dot.className = irAvailable ? 'status-dot ready' : 'status-dot ir';
+  }, 300);
+
+  // Send IR
+  if (irManager && irManager.transmit) {
+    irManager.transmit(NEC_FREQ, code);
+    return;
+  }
+
+  if (window.Android && window.Android.sendIR) {
+    window.Android.sendIR(NEC_FREQ, JSON.stringify(code));
+    return;
+  }
+
+  if (window.ConsumerIrManager) {
+    new window.ConsumerIrManager().transmit(NEC_FREQ, code);
+    return;
+  }
+
+  // Simulation: log to console
+  console.log(`IR Transmit: ${key}`, { freq: NEC_FREQ, pattern: code.slice(0,10), '...': true });
+}
+
+function addRipple(btn) {
+  const r = document.createElement('div');
+  r.className = 'ripple-el';
+  const rect = btn.getBoundingClientRect();
+  r.style.left = (btn.offsetWidth / 2 - 20) + 'px';
+  r.style.top = (btn.offsetHeight / 2 - 20) + 'px';
+  btn.appendChild(r);
+  r.addEventListener('animationend', () => r.remove());
+}
+
+let feedbackTimer;
+function setFeedback(msg, duration = 2000) {
+  const el = document.getElementById('feedback');
+  el.textContent = msg;
+  el.style.opacity = '1';
+  clearTimeout(feedbackTimer);
+  if (duration) {
+    feedbackTimer = setTimeout(() => { el.style.opacity = '0.3'; el.textContent = '—'; }, duration);
+  }
+}
+
+// Prevent double-tap zoom on mobile
+document.addEventListener('touchend', e => {
+  if (e.target.classList.contains('btn')) e.preventDefault();
+}, { passive: false });
+
+initIR();
+</script>
+</body>
+</html>
